@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<title>ASS ഫുഡ് ആൻഡ് സർവീസ്</title>
+<meta name="description" content="ASS ഫുഡ് ആൻഡ് സർവീസ് എന്ന കാറ്ററിംഗ് സർവീസിനായുള്ള ഓർഡർ ലിസ്റ്റ് പേജ്. ബിരിയാണി, സദ്യ, ഡെസേർട്സ് എന്നിവയ്ക്ക് വേണ്ട സാധനങ്ങൾ ടിക്ക് ചെയ്ത് കിലോ നൽകി PDF ലിസ്റ്റ് ഡൗൺലോഡ് ചെയ്യാം. Catering checklist and quantity planner.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff8ef;--card:#fff;--ink:#2b1d12;--mute:#7a6652;--acc:#c2410c;--acc2:#fde7d3;--line:#ecd9c4;color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c140d;--card:#2a1e14;--ink:#f6e9da;--mute:#c4ab90;--acc:#fb923c;--acc2:#3d2a1a;--line:#4a3623;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c140d;--card:#2a1e14;--ink:#f6e9da;--mute:#c4ab90;--acc:#fb923c;--acc2:#3d2a1a;--line:#4a3623;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Malayalam",system-ui,sans-serif;line-height:1.5}
+header{background:var(--acc);color:#fff;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:1.5rem}header p{margin:4px 0 0;opacity:.9;font-size:.9rem}
+main{max-width:720px;margin:0 auto;padding:14px}
+.meta{display:flex;gap:8px;margin-bottom:14px}
+.meta input{flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.cat>button{all:unset;display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px;font-weight:700;font-size:1.1rem;cursor:pointer}
+.cat>button .n{background:var(--acc);color:#fff;border-radius:99px;padding:0 10px;font-size:.85rem;margin-left:8px}
+.cat>button .n:empty{display:none}
+.body{display:none;padding:0 12px 12px}.cat.open .body{display:block}
+.sec{margin-top:10px}.sec h3{margin:0 0 6px;font-size:.95rem;color:var(--acc);border-bottom:2px solid var(--acc2);padding-bottom:4px}
+.row select{padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;max-width:120px}.row select:disabled{opacity:.4}
+.row{flex-wrap:wrap;display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line)}
+.row label{flex:1;min-width:150px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.row input[type=number]{width:70px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;text-align:center}
+.row input[type=number]:disabled{opacity:.4}
+.row .u{width:44px;color:var(--mute);font-size:.85rem}
+.ok{display:block;width:100%;margin:16px 0;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:1.1rem;cursor:pointer}
+.ok.alt{background:#15803d}
+#sum{display:none;background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:14px}
+#sum h2{margin:0 0 8px;font-size:1.1rem}#sum h4{margin:10px 0 4px;color:var(--acc)}
+#sum li{margin:2px 0}#msg{color:var(--mute);font-size:.9rem;text-align:center}
+body.locked header,body.locked main{display:none}
+.srch{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;width:100%;margin-bottom:12px;padding:12px;border:2px solid var(--acc);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+.add{display:flex;gap:6px;margin-top:12px;padding-top:10px;border-top:2px dashed var(--line)}
+.add input{flex:1;min-width:0;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.add select{padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.add button{all:unset;padding:9px 12px;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+#lock{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;z-index:99;text-align:center}
+#lock h1{margin:0;color:var(--acc);font-size:1.4rem}#lock input{font:inherit;font-size:1.6rem;letter-spacing:.4em;text-align:center;width:200px;padding:10px;border:2px solid var(--acc);border-radius:12px;background:var(--card);color:var(--ink)}
+#lock button{padding:12px 28px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}#le{color:#dc2626;min-height:1.4em;margin:0}
+</style>
+</head>
+<body class="locked">
+<div id="lock"><h1>ASS ഫുഡ് ആൻഡ് സർവീസ്</h1><p id="lt"></p><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><button id="lb">ശരി</button><p id="le"></p></div>
+<header><h1>ASS ഫുഡ് ആൻഡ് സർവീസ്</h1><p>ഓർഡർ ലിസ്റ്റ് തയ്യാറാക്കാം</p></header>
+<main>
+<input id="srch" class="srch" type="search" placeholder="🔍 സാധനം തിരയുക…">
+<div class="meta"><input id="cust" placeholder="പേര് / പരിപാടി"><input id="date" type="date"></div>
+<div id="cats"></div>
+<button class="ok" id="okBtn">ശരി (OK) — ലിസ്റ്റ് കാണാം</button>
+<div id="sum"></div>
+<p id="msg"></p>
+</main>
+<script>
+const U={utensil:["പാത്രങ്ങൾ / ഉപകരണങ്ങൾ"],base:["അരി, പച്ചക്കറികൾ, ചേരുവകൾ"],masala:["മസാലകൾ"],main:["പ്രധാന ഇനം"]};
+const bUt=[["ബിരിയാണി ചെമ്പ്","pot"],["ഇളക്കുന്ന തവി / സ്പൂൺ","എണ്ണം"],["ദം ചെയ്യാനുള്ള അടപ്പ്","എണ്ണം"],["അടുപ്പ് / ഗ്യാസ് സ്റ്റൗ","എണ്ണം"],["ഗ്യാസ് സിലിണ്ടർ","എണ്ണം"],["വിളമ്പാനുള്ള സ്പൂൺ","എണ്ണം"],["പ്ലേറ്റ്","എണ്ണം"],["വെള്ളം ഗ്ലാസ്","എണ്ണം"]];
+const bBase=[["ബിരിയാണി അരി","kg"],["നെയ്യ്","kg"],["സൺഫ്ലവർ / വെളിച്ചെണ്ണ","L"],["സവാള","kg"],["തക്കാളി","kg"],["ഇഞ്ചി","kg"],["വെളുത്തുള്ളി","kg"],["പച്ചമുളക്","kg"],["പുതിനയില","kg"],["മല്ലിയില","kg"],["നാരങ്ങ","kg"],["തൈര്","kg"],["അണ്ടിപ്പരിപ്പ്","kg"],["ഉണക്കമുന്തിരി","kg"],["ഉപ്പ്","kg"]];
+const bMas=[["മുളകുപൊടി","kg"],["മഞ്ഞൾപ്പൊടി","kg"],["മല്ലിപ്പൊടി","kg"],["ഗരം മസാല","kg"],["ബിരിയാണി മസാല","kg"],["ഏലക്ക","kg"],["ഗ്രാമ്പൂ","kg"],["പട്ട","kg"],["പെരുംജീരകം","kg"],["ജാതിപത്രി","kg"],["ബേ ലീഫ്","kg"],["കുരുമുളക്","kg"]];
+const DATA=[
+{n:"വെജ് ബിരിയാണി",s:[["പാത്രങ്ങൾ / ഉപകരണങ്ങൾ",bUt],["അരി, ചേരുവകൾ",bBase],["പച്ചക്കറികൾ",[["കാരറ്റ്","kg"],["ബീൻസ്","kg"],["ഗ്രീൻപീസ്","kg"],["കോളിഫ്ലവർ","kg"],["ഉരുളക്കിഴങ്ങ്","kg"],["പനീർ","kg"]]],["മസാലകൾ",bMas]]},
+{n:"ചിക്കൻ ബിരിയാണി",s:[["പാത്രങ്ങൾ / ഉപകരണങ്ങൾ",bUt],["അരി, ചേരുവകൾ",bBase],["പ്രധാന ഇനം",[["ചിക്കൻ","kg"],["മുട്ട","എണ്ണം"]]],["മസാലകൾ",bMas]]},
+{n:"ഫിഷ് ബിരിയാണി",s:[["പാത്രങ്ങൾ / ഉപകരണങ്ങൾ",bUt],["അരി, ചേരുവകൾ",bBase],["പ്രധാന ഇനം",[["മീൻ (നെയ്മീൻ / ചൂര)","kg"],["കുടംപുളി","kg"],["കറിവേപ്പില","kg"]]],["മസാലകൾ",bMas.concat([["മീൻ മസാല","kg"]])]]},
+{n:"സദ്യ",s:[["പാത്രങ്ങൾ / ഉപകരണങ്ങൾ",[["വലിയ ചെമ്പ്","pot"],["ഉരുളി","pot"],["തവി","എണ്ണം"],["വിളമ്പാനുള്ള പാത്രം","എണ്ണം"],["വാഴയില","എണ്ണം"],["അടുപ്പ് / ഗ്യാസ്","എണ്ണം"]]],["ചോറ്, പരിപ്പ്",[["കുത്തരി (മട്ട)","kg"],["തുവരപ്പരിപ്പ്","kg"],["ചെറുപയർ പരിപ്പ്","kg"]]],["പച്ചക്കറികൾ",[["മുരിങ്ങക്കായ","kg"],["വെണ്ടയ്ക്ക","kg"],["കാരറ്റ്","kg"],["ബീൻസ്","kg"],["കാബേജ്","kg"],["വെള്ളരിക്ക","kg"],["പാവയ്ക്ക","kg"],["ഏത്തക്കായ","kg"],["ചേന","kg"],["പയർ","kg"],["ഇഞ്ചി","kg"],["നാരങ്ങ","kg"]]],["തേങ്ങ, തൈര്, എണ്ണ",[["തേങ്ങ","എണ്ണം"],["തൈര്","L"],["വെളിച്ചെണ്ണ","L"],["ശർക്കര","kg"],["പുളി","kg"]]],["മസാലകൾ",[["മുളകുപൊടി","kg"],["മഞ്ഞൾപ്പൊടി","kg"],["മല്ലിപ്പൊടി","kg"],["കടുക്","kg"],["ജീരകം","kg"],["ഉലുവ","kg"],["കറിവേപ്പില","kg"],["ഉപ്പ്","kg"]]],["സൈഡ് ഐറ്റംസ്",[["പപ്പടം","എണ്ണം"],["അച്ചാർ","kg"],["ഉപ്പേരി","kg"],["ശർക്കര വരട്ടി","kg"],["പഴം","എണ്ണം"]]]]},
+{n:"ഡെസേർട്സ്",s:[["പാത്രങ്ങൾ / ഉപകരണങ്ങൾ",[["പായസ ചെമ്പ് / ഉരുളി","pot"],["തവി","എണ്ണം"],["കപ്പ്","എണ്ണം"],["സ്പൂൺ","എണ്ണം"],["ഫ്ലാസ്ക് / കെറ്റിൽ","എണ്ണം"]]],["ഡെസേർട്സ്",[["പായസം (പാൽ / അട)","L"],["ഗുലാബ് ജാമൂൻ","kg"],["ഐസ്ക്രീം","L"],["ഫ്രൂട്ട് സലാഡ്","kg"],["പുഡ്ഡിംഗ്","kg"],["ഹൽവ","kg"]]],["പാനീയങ്ങൾ",[["ലസ്സി / ബട്ടർമിൽക്ക്","L"],["വെൽക്കം ഡ്രിങ്ക്","L"],["ചായ / കാപ്പി","L"],["കുടിവെള്ളം","L"]]],["മറ്റുള്ളവ",[["സലാഡ്","kg"],["റായിത","kg"],["പപ്പടം","എണ്ണം"],["അച്ചാർ","kg"],["ടിഷ്യൂ","എണ്ണം"]]]]},
+{n:"സ്മോൾ വർക്ക്സ്",s:[["പാത്രങ്ങൾ / ഉപകരണങ്ങൾ",[["ചായ ചെമ്പ്","pot"],["വറുക്കാനുള്ള ഉരുളി","pot"],["കെറ്റിൽ / ഫ്ലാസ്ക്","എണ്ണം"],["തവി / സ്പൂൺ","എണ്ണം"],["ഗ്യാസ് സ്റ്റൗ","എണ്ണം"],["കപ്പ്","എണ്ണം"],["പ്ലേറ്റ്","എണ്ണം"],["ടിഷ്യൂ","എണ്ണം"]]],["ചായ / പാനീയങ്ങൾ",[["ചായ","L"],["കാപ്പി","L"],["പാൽ","L"],["പഞ്ചസാര","kg"],["ചായപ്പൊടി","kg"],["കാപ്പിപ്പൊടി","kg"],["കുടിവെള്ളം","L"],["വെൽക്കം ഡ്രിങ്ക്","L"]]],["സ്നാക്സ്",[["ഉഴുന്നുവട","എണ്ണം"],["പരിപ്പുവട","എണ്ണം"],["പഴംപൊരി","എണ്ണം"],["സമോസ","എണ്ണം"],["കട്ലറ്റ്","എണ്ണം"],["സുഖിയൻ","എണ്ണം"],["ബോണ്ട","എണ്ണം"],["സാൻഡ്വിച്ച്","എണ്ണം"]]],["എണ്ണ, ചേരുവകൾ",[["വെളിച്ചെണ്ണ / എണ്ണ","L"],["മൈദ","kg"],["കടലമാവ്","kg"],["ഉരുളക്കിഴങ്ങ്","kg"],["സവാള","kg"],["ഉപ്പ്","kg"]]]]}
+];
+const state={}; const LIT=[5,10,15,20,25,30,40,50,60,75,100,150,200];
+const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const cats=document.getElementById('cats');
+function addRow(ci,si,ii,it,sec,n){
+  const k=ci+'-'+si+'-'+ii;state[k]={on:true,q:''};
+  const row=$('div','row'),lab=$('label'),cb=document.createElement('input');cb.type='checkbox';cb.checked=true;
+  const q=document.createElement('input');q.type='number';q.min='0';q.step='0.5';q.inputMode='decimal';q.placeholder='0';
+  lab.append(cb,$('span',0,it[0]));
+  cb.onchange=()=>{state[k].on=cb.checked;q.disabled=!cb.checked;if(cb.checked)q.focus();count(ci,n)};
+  q.oninput=()=>{state[k].q=q.value};
+  row.append(lab,q,$('span','u',it[1]));sec.appendChild(row);count(ci,n);q.focus();
+}
+DATA.forEach((c,ci)=>{
+  const box=$('div','cat'),btn=$('button'),t=$('span',0,c.n),n=$('span','n'),arr=$('span',0,'▾');
+  t.appendChild(n);btn.append(t,arr);box.appendChild(btn);
+  const body=$('div','body');
+  c.s.forEach((s,si)=>{
+    const sec=$('div','sec');sec.appendChild($('h3',0,s[0]));
+    s[1].forEach((it,ii)=>{
+      const k=ci+'-'+si+'-'+ii;state[k]={on:false,q:''};
+      const row=$('div','row'),lab=$('label'),cb=document.createElement('input');cb.type='checkbox';
+      const q=document.createElement('input');q.type='number';q.min='0';q.step='0.5';q.inputMode='decimal';q.placeholder='0';q.disabled=true;
+      const pot=it[1]==='pot';let sel=null;
+      if(pot){sel=document.createElement('select');sel.disabled=true;state[k].l='';
+        [['','ലിറ്റർ?']].concat(LIT.map(v=>[v,v+' ലിറ്റർ'])).forEach(o=>{const op=$('option',0,o[1]);op.value=o[0];sel.appendChild(op)});
+        sel.onchange=()=>{state[k].l=sel.value}}
+      lab.append(cb,$('span',0,it[0]));
+      cb.onchange=()=>{state[k].on=cb.checked;q.disabled=!cb.checked;if(sel)sel.disabled=!cb.checked;if(cb.checked)q.focus();count(ci,n)};
+      q.oninput=()=>{state[k].q=q.value};
+      row.append(lab);if(sel)row.append(sel);row.append(q,$('span','u',pot?'എണ്ണം':it[1]));sec.appendChild(row);
+    });
+    body.appendChild(sec);
+  });
+  const af=$('div','add'),ni=document.createElement('input'),us=document.createElement('select'),ab=$('button',0,'+ ചേർക്കുക');
+  ni.placeholder='ലിസ്റ്റിൽ ഇല്ലാത്ത സാധനം ചേർക്കുക';
+  ['kg','L','എണ്ണം'].forEach(u=>{const o=$('option',0,u);o.value=u;us.appendChild(o)});
+  let cs=null;
+  const doAdd=()=>{const nm=ni.value.trim();if(!nm)return;
+    if(!cs){c.s.push(['ചേർത്തവ',[]]);cs=$('div','sec');cs.appendChild($('h3',0,'ചേർത്ത സാധനങ്ങൾ'));body.insertBefore(cs,af)}
+    const si=c.s.length-1,ii=c.s[si][1].length;c.s[si][1].push([nm,us.value]);
+    addRow(ci,si,ii,[nm,us.value],cs,n);ni.value=''};
+  ab.onclick=doAdd;ni.onkeydown=ev=>{if(ev.key==='Enter')doAdd()};
+  af.append(ni,us,ab);body.appendChild(af);
+  box.appendChild(body);
+  btn.onclick=()=>box.classList.toggle('open');
+  cats.appendChild(box);
+});
+function count(ci,n){let c=0;Object.keys(state).forEach(k=>{if(k.split('-')[0]==ci&&state[k].on)c++});n.textContent=c||''}
+document.getElementById('date').valueAsDate=new Date();
+function collect(){
+  const out=[];
+  DATA.forEach((c,ci)=>{
+    const secs=[];
+    c.s.forEach((s,si)=>{
+      const items=[];
+      s[1].forEach((it,ii)=>{const st=state[ci+'-'+si+'-'+ii];if(st.on)items.push({n:it[0],q:st.q,u:it[1],l:st.l})});
+      if(items.length)secs.push({t:s[0],items});
+    });
+    if(secs.length)out.push({t:c.n,secs});
+  });
+  return out;
+}
+const fmt=i=>i.n+(i.l?' ('+i.l+' ലിറ്റർ)':(i.u==='pot'?' (ലിറ്റർ ___)':''))+' — '+(i.q?i.q:'___')+' '+(i.u==='pot'?'എണ്ണം':i.u);
+const sum=document.getElementById('sum'),msg=document.getElementById('msg');
+document.getElementById('okBtn').onclick=()=>{
+  const d=collect();sum.replaceChildren();
+  if(!d.length){sum.style.display='none';msg.textContent='ഒരു സാധനമെങ്കിലും ടിക്ക് ചെയ്യുക.';return}
+  msg.textContent='';sum.style.display='block';
+  sum.appendChild($('h2',0,'തിരഞ്ഞെടുത്ത സാധനങ്ങൾ'));
+  d.forEach(c=>{sum.appendChild($('h4',0,c.t));c.secs.forEach(s=>{const ul=$('ul');s.items.forEach(i=>ul.appendChild($('li',0,fmt(i))));sum.appendChild($('div',0,s.t)).style.cssText='font-size:.85rem;color:var(--mute)';sum.appendChild(ul)})});
+  const b=$('button','ok alt','PDF ഡൗൺലോഡ് ചെയ്യുക');b.onclick=makePdf;sum.appendChild(b);
+  sum.scrollIntoView({behavior:'smooth'});
+};
+async function makePdf(){
+  msg.textContent='PDF തയ്യാറാക്കുന്നു…';
+  try{
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+    await document.fonts.load('700 20px "Noto Sans Malayalam"');
+    await document.fonts.load('400 20px "Noto Sans Malayalam"');
+    const d=collect(),W=1190,H=1684,M=80,F='"Noto Sans Malayalam",sans-serif';
+    const pages=[];let cv,x,y;
+    const np=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.textBaseline='top';pages.push(cv);y=M};
+    const line=(t,sz,w,col,ind)=>{if(y+sz*1.8>H-M)np();x.font=w+' '+sz+'px '+F;x.fillStyle=col||'#000';x.fillText(t,M+(ind||0),y);y+=sz*1.8};
+    np();
+    line('ASS ഫുഡ് ആൻഡ് സർവീസ്',48,700,'#c2410c');
+    const cu=document.getElementById('cust').value,dt=document.getElementById('date').value;
+    if(cu)line('പേര് / പരിപാടി: '+cu,28,400);
+    if(dt)line('തീയതി: '+dt,28,400);
+    x.fillStyle='#c2410c';x.fillRect(M,y,W-2*M,3);y+=20;
+    d.forEach(c=>{y+=10;line(c.t,36,700,'#c2410c');c.secs.forEach(s=>{line(s.t,26,700,'#555',10);s.items.forEach(i=>{
+      if(y+50>H-M)np();x.strokeStyle='#000';x.lineWidth=2;x.strokeRect(M+20,y+6,24,24);
+      x.beginPath();x.moveTo(M+25,y+18);x.lineTo(M+31,y+26);x.lineTo(M+41,y+9);x.stroke();
+      line(fmt(i),28,400,'#000',60)})})});
+    const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'pt',format:'a4'});
+    pages.forEach((p,i)=>{if(i)pdf.addPage();pdf.addImage(p.toDataURL('image/jpeg',0.92),'JPEG',0,0,595.28,841.89)});
+    pdf.save('ASS-food-list.pdf');
+    msg.textContent='PDF ഡൗൺലോഡ് ആരംഭിച്ചു ✔';
+  }catch(e){
+    msg.textContent='PDF ഉണ്ടാക്കാൻ പറ്റിയില്ല. ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.';
+  }
+}
+(function(){
+ const L=document.getElementById('lock'),i=document.getElementById('pin'),t=document.getElementById('lt'),b=document.getElementById('lb'),e=document.getElementById('le');
+ let saved=null;try{saved=localStorage.getItem('ass_pin')}catch(_){}
+ const first=!saved;
+ t.textContent=first?'പുതിയ PIN സെറ്റ് ചെയ്യുക (4 മുതൽ 8 വരെ അക്കം)':'PIN നൽകുക';
+ const openUp=()=>{document.body.classList.remove('locked');L.style.display='none'};
+ const go=()=>{const v=i.value.trim();e.textContent='';
+  if(first){if(!/^\d{4,8}$/.test(v)){e.textContent='4 മുതൽ 8 വരെ അക്കങ്ങൾ നൽകുക';return}
+   try{localStorage.setItem('ass_pin',v)}catch(_){}openUp();}
+  else if(v===saved)openUp();else{e.textContent='PIN തെറ്റാണ്';i.value=''}};
+ b.onclick=go;i.onkeydown=ev=>{if(ev.key==='Enter')go()};
+})();
+document.getElementById('srch').oninput=function(){
+  const v=this.value.trim().toLowerCase();
+  document.querySelectorAll('.cat').forEach(cat=>{
+    let any=false;
+    cat.querySelectorAll('.sec').forEach(sec=>{
+      let sa=false;
+      sec.querySelectorAll('.row').forEach(r=>{const m=!v||r.querySelector('label').textContent.toLowerCase().includes(v);r.style.display=m?'':'none';if(m)sa=true});
+      sec.style.display=sa?'':'none';if(sa)any=true;
+    });
+    cat.style.display=(any||!v)?'':'none';
+    if(v&&any)cat.classList.add('open');
+  });
+};
+</script>
+</body>
+</html>
